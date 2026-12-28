@@ -23,7 +23,7 @@ NAV = """<nav class="sitenav" aria-label="Site">
 .sitefoot a{color:#5B4E7A}
 </style>
 <b>MF analysis</b>
-<a href="./"__A1__>Fund screener</a><a href="swp.html"__A2__>Well and Bucket SWP strategy</a><a href="methodology.html"__A3__>Methodology &amp; sources</a>
+<a href="./"__A1__>Mutual Fund Screener</a><a href="swp.html"__A2__>Well and Bucket SWP strategy</a><a href="methodology.html"__A3__>Methodology &amp; sources</a>
 </nav>"""
 
 FOOT = """<footer class="sitefoot">Educational analysis, not investment advice or a recommendation to buy or sell any fund. The author is not a
