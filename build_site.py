@@ -23,7 +23,7 @@ NAV = """<nav class="sitenav" aria-label="Site">
 .sitefoot a{color:#5B4E7A}
 </style>
 <b>MF analysis</b>
-<a href="./"__A1__>Fund screener</a><a href="swp.html"__A2__>SWP bucket backtest</a><a href="methodology.html"__A3__>Methodology &amp; sources</a>
+<a href="./"__A1__>Fund screener</a><a href="swp.html"__A2__>Well and Bucket SWP strategy</a><a href="methodology.html"__A3__>Methodology &amp; sources</a>
 </nav>"""
 
 FOOT = """<footer class="sitefoot">Educational analysis, not investment advice or a recommendation to buy or sell any fund. The author is not a
@@ -79,7 +79,7 @@ th{{font-size:12.5px;color:#6E6684;font-weight:600}}td.src{{color:#4B4560}}.m{{c
 </style></head><body>
 <div class="wrap">
 <h1>Methodology and sources</h1>
-<p class="lede">How the fund screener and the SWP bucket backtest are built, where every number comes from, and what they can and can't tell you.
+<p class="lede">How the fund screener and the Well and Bucket SWP strategy page are built, where every number comes from, and what they can and can't tell you.
 Data currently runs to {end}; the site rebuilds itself every Saturday morning (India time).</p>
 
 <div class="card warn"><b>Not investment advice.</b> This is an educational analysis tool. It ranks funds by past measures that you can
@@ -112,7 +112,7 @@ Past returns do not guarantee future returns. Read each scheme's documents and c
 <div class="card scroll"><table><thead><tr><th>Category</th><th>Benchmark</th><th>How it is built, and fund-level notes</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table></div>
 
-<h2>The SWP bucket backtest</h2>
+<h2>The Well and Bucket SWP strategy</h2>
 <div class="card"><ul>
 <li>Seven buckets (equity savings, balanced advantage, aggressive hybrid, flexi, multi, mid and small cap) are spent one after another; each grows at its category benchmark (or a fund you pick), monthly from May 2006.</li>
 <li><b>Backtest</b> replays history from any start month; <b>forward test</b> builds 1,000 futures from random 12-month blocks of that history, nudged to your expected returns, and shows the middle one. Bull and bear cases add or take away a yearly shift.</li>

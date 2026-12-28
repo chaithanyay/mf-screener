@@ -1,10 +1,10 @@
-# Indian mutual fund screener and SWP bucket backtest
+# Indian mutual fund screener and Well and Bucket SWP strategy
 
 A static website, rebuilt every Saturday morning (India time) by GitHub Actions:
 
 - **Fund screener** (`index.html`): 11 categories of direct-plan funds, ranked by rolling returns against their benchmark,
   Sharpe ratio and a weighted score you can tune. Lumpsum CAGR and SIP XIRR tables for every fund.
-- **SWP bucket backtest** (`swp.html`): a seven-bucket "well and bucket" withdrawal plan replayed over history since 2006,
+- **Well and Bucket SWP strategy** (`swp.html`): a seven-bucket "well and bucket" withdrawal plan replayed over history since 2006,
   plus a forward test with bull, base and bear cases.
 - **Methodology and sources** (`methodology.html`).
 
