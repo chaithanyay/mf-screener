@@ -1,0 +1,67 @@
+name: Weekly update
+
+on:
+  schedule:
+    # Saturdays 01:17 UTC = 06:47 IST, after Friday's NAVs are published
+    - cron: '17 1 * * 6'
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['build_site.py', 'engine/dashboard_template.html', 'engine/mf_engine.py', 'swp/**', '.github/workflows/weekly.yml']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: weekly-update
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install packages
+        run: pip install pandas numpy
+
+      - name: Restore NAV cache
+        uses: actions/cache@v4
+        with:
+          path: engine/cache
+          key: navs-${{ github.run_id }}
+          restore-keys: navs-
+
+      - name: Update data and build the site
+        env:
+          PYTHONUTF8: '1'
+        run: python build_site.py
+
+      - name: Save updated fund lists and figures
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add engine/mf_config.json engine/known_schemes.json engine/mf_ter_aum.json engine/mf_data.json swp/swp_data.json
+          git diff --cached --quiet || git commit -m "Weekly data update $(date -u +%Y-%m-%d)"
+          git push || echo "Nothing pushed (the branch moved); the site is still deployed below."
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

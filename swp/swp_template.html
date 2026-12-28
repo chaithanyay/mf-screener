@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Well & bucket SWP backtest</title>
+<style>
+:root{--bg:#F8F6FB;--card:#FFFFFF;--line:#E6E1EF;--line2:#F0EDF5;--ink:#2A2638;--ink2:#5E5870;--ink3:#8A849A;--grid:#ECE8F2;
+ --b0:#7B8BE0;--b1:#4FAE88;--b2:#EE9160;--b3:#B07FD6;--b4:#D9A72E;--up:#2F7D55;--dn:#B4532A;
+ --blue:#DFEDFB;--blueInk:#1E3F66;--mint:#E3F4EC;--mintInk:#1F5A3E;--peach:#FDE8DA;--peachInk:#7A3A17;--lav:#ECE5F8;--lavInk:#4B3A78;--sel:#E4E7FB;--selInk:#2B3590;--selLine:#8B97E6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg)}
+.root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font-size:14px;line-height:1.45;padding:28px 32px 56px;max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:28px;margin:0;letter-spacing:-.01em}h2{font-size:17px;margin:0}
+.muted{color:var(--ink2)}.small{font-size:12.5px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+.chip{font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap;background:var(--mint);color:var(--mintInk)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.inputs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px 18px}
+.ctl label{display:block;font-size:12px;color:var(--ink2);margin-bottom:4px}
+.ctl input,.ctl select{font:inherit;padding:8px 10px;border:1px solid #DCD6E8;border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.ctl .hint{font-size:12px;color:var(--ink3);margin-top:3px;min-height:16px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap}
+thead th{font-size:12px;font-weight:600;color:var(--ink2);background:#FBFAFD;border-bottom:1px solid var(--line);vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:none}
+.btab td{vertical-align:middle}
+.btab input[type=range]{width:100%;accent-color:#7B8BE0}
+.btab input[type=number]{font:inherit;width:70px;padding:6px 8px;border:1px solid #DCD6E8;border-radius:9px;text-align:right}
+.btab select{font:inherit;width:100%;max-width:430px;padding:7px 9px;border:1px solid #DCD6E8;border-radius:9px;background:#fff}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px}
+.sum{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.btn{font:inherit;font-size:13px;font-weight:600;background:var(--sel);color:var(--selInk);border:1px solid var(--selLine);border-radius:10px;padding:7px 12px;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.tile{border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:3px}
+.tile .k{font-size:12.5px}.tile .n{font-size:24px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.tile .d{font-size:12.5px}
+.t1{background:var(--blue);color:var(--blueInk)}.t2{background:var(--mint);color:var(--mintInk)}.t3{background:var(--peach);color:var(--peachInk)}.t4{background:var(--lav);color:var(--lavInk)}.t5{background:#F1EFF5;color:#3B3551}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:6px 0}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg text{fill:var(--ink2);font-size:11.5px}svg .lbl{fill:var(--ink);font-size:12px;font-weight:600}
+.seg{display:inline-flex;gap:4px;background:#F3F0F8;padding:3px;border-radius:10px}
+.seg button{font:inherit;font-size:13px;background:transparent;color:var(--ink2);border:none;border-radius:8px;padding:5px 10px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(42,38,56,.08)}
+.scroll{overflow-x:auto}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.ok{background:var(--mint);color:var(--mintInk)}.bad{background:var(--peach);color:var(--peachInk)}
+.tip{position:fixed;pointer-events:none;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12px;box-shadow:0 6px 20px rgba(42,38,56,.15);display:none;z-index:9;max-width:300px}
+.notes{font-size:13px;color:var(--ink2)}.notes li{margin-bottom:6px}
+.warn{color:var(--dn);font-weight:600}
+@media(max-width:1000px){.inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media(max-width:620px){.root{padding:18px 12px 40px}.inputs,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body><div class="root">
+<header>
+ <div style="display:flex;flex-direction:column;gap:4px"><h1>Well &amp; bucket SWP backtest</h1>
+ <div class="muted">Seven buckets spent one after another · bull, base and bear cases · tax and inflation included</div></div>
+ <span class="chip" id="asof"></span>
+</header>
+<div class="seg" id="tabs" role="tablist" style="align-self:flex-start;padding:4px"><button data-t="back" class="on" role="tab" style="font-size:14px;padding:8px 16px">Backtest (history since 2006)</button><button data-t="fwd" role="tab" style="font-size:14px;padding:8px 16px">Forward test (from your start date)</button></div>
+
+<section class="card">
+ <div class="head"><h2>Your plan</h2><span class="small muted">Change any number; everything below recalculates.</span></div>
+ <div class="inputs">
+  <div class="ctl"><label for="corpus">Corpus at retirement (₹)</label><input type="number" id="corpus" value="20000000" step="100000" min="100000"><div class="hint" id="corpusH"></div></div>
+  <div class="ctl"><label for="swp">Starting monthly SWP (₹)</label><input type="number" id="swp" value="80000" step="1000" min="0"><div class="hint" id="swpH"></div></div>
+  <div class="ctl"><label for="step">SWP step-up each year (%)</label><input type="number" id="step" value="5" step="0.5" min="0" max="20"><div class="hint">raise payout every 12 months</div></div>
+  <div class="ctl"><label for="hor">Horizon (years)</label><input type="number" id="hor" value="30" step="1" min="5" max="50"><div class="hint">how long the money must last</div></div>
+  <div class="ctl"><label for="defer">Delay SWP start (months)</label><input type="number" id="defer" value="0" step="1" min="0" max="120"><div class="hint">0 = first payout in month 1</div></div>
+  <div class="ctl"><label for="shift">Bull / bear shift (% a year)</label><input type="number" id="shift" value="3" step="0.5" min="0" max="15"><div class="hint" id="shiftH"></div></div>
+  <div class="ctl backonly"><label for="start">Replay start month</label><select id="start"></select><div class="hint">retire on the 1st of this month</div></div>
+  <div class="ctl fwdonly" hidden><label for="fm">Forward start</label><div style="display:flex;gap:6px"><select id="fm" style="width:58%"></select><input type="number" id="fy" value="2027" min="2025" max="2060" style="width:42%"></div><div class="hint">first payout month</div></div>
+ </div>
+</section>
+
+<section class="card">
+ <div class="head"><h2>Buckets, spent in this order</h2><span class="small muted">Bucket 1 pays the SWP until it is empty, then bucket 2 takes over, and so on. Set a bucket to 0% to skip it. Waiting buckets keep growing untouched.</span></div>
+ <div class="scroll"><table class="btab"><thead><tr><th style="width:20%">Bucket</th><th style="width:22%">Share of corpus</th><th style="width:7%;text-align:right">%</th><th style="width:12%;text-align:right">Amount</th><th style="width:39%;text-align:left">Returns from</th></tr></thead><tbody id="btab"></tbody></table></div>
+ <div class="sum"><span id="sumtxt"></span><button class="btn" id="norm">Scale to 100%</button><button class="btn" id="even">Equal split (about 14% each)</button></div>
+</section>
+
+<section class="card fwdonly" hidden>
+ <div class="head"><h2>Expected returns (base case)</h2><span class="small muted">Defaults are each index's CAGR over the chosen window (a picked fund uses its own CAGR). Type over any number to use your own view. Bull adds the shift, bear subtracts it.</span></div>
+ <div class="inputs" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px">
+  <div class="ctl"><label for="win">Return window</label><select id="win"><option value="0">Since May 2006 (full cycle)</option><option value="180">Last 15 years</option><option value="120">Last 10 years</option><option value="60">Last 5 years</option></select><div class="hint">sets the default expected returns</div></div>
+  <div class="ctl"><label for="infl">Inflation (% a year)</label><input type="number" id="infl" value="6" step="0.5" min="0" max="15"><div class="hint">for "start-date rupees"</div></div>
+  <div class="ctl"><label>How returns arrive</label><div class="seg" id="modeseg" style="padding:3px"><button data-v="0" class="on">Market-like</button><button data-v="1">Steady</button></div><div class="hint" id="modeH">shuffled history: real ups and downs</div></div>
+  <div class="ctl"><label>&nbsp;</label><button class="btn" id="expReset" style="padding:9px 12px">Reset to window defaults</button><div class="hint">undo your edits</div></div>
+ </div>
+ <div class="scroll"><table><thead><tr><th style="width:22%">Bucket</th><th style="width:30%;text-align:left">Returns from</th><th style="width:12%">History CAGR</th><th style="width:12%">Base case (%)</th><th style="width:8%">Bull</th><th style="width:8%">Bear</th><th style="width:8%">Volatility (history)</th></tr></thead><tbody id="exptab"></tbody></table></div>
+</section>
+
+<section class="card">
+ <div class="head"><h2 id="resTitle">Results</h2><span class="small muted" id="resNote"></span></div>
+ <div class="scroll" id="scen"></div>
+ <p class="small muted" id="scenNote" style="margin:8px 0 0"></p>
+</section>
+
+<section class="card">
+ <div class="head"><h2 id="chartTitle">Money in each bucket</h2><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="seg sc"><button data-v="1">Bull</button><button data-v="0" class="on">Base</button><button data-v="-1">Bear</button></div><div class="seg" id="realseg"><button data-v="0" class="on">Rupees of the day</button><button data-v="1" id="realLbl">Today's rupees</button></div></div></div>
+ <div class="grid2">
+  <div><div class="legend" id="leg1"></div><div id="area"></div></div>
+  <div><div style="font-weight:600">When each bucket waits and pays</div><div class="legend"><span><span class="sw" style="background:#D9D3E6"></span>Waiting (growing)</span><span><span class="sw" style="background:var(--b0)"></span>Paying the SWP (bucket colour)</span><span><span class="sw" style="background:#fff;border:1px dashed #CFC8DD"></span>Empty</span></div><div id="gantt"></div><div class="small muted" id="ganttNote" style="margin-top:6px"></div></div>
+ </div>
+</section>
+
+<section class="card backonly">
+ <div class="head"><h2>Every start date in history</h2><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="small muted" id="histNote"></span><div class="seg sc"><button data-v="1">Bull</button><button data-v="0" class="on">Base</button><button data-v="-1">Bear</button></div><div class="seg" id="hseg"><button data-v="0" class="on">Money left (today's ₹)</button><button data-v="1">Years lasted</button></div></div></div>
+ <div class="tiles" id="htiles" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+ <div class="legend" id="hleg"></div>
+ <div id="hist"></div>
+</section>
+
+<section class="card">
+ <div class="head"><h2 id="ledTitle">Year-by-year ledger</h2><div class="seg sc"><button data-v="1">Bull</button><button data-v="0" class="on">Base</button><button data-v="-1">Bear</button></div></div>
+ <p class="small muted" id="ledNote" style="margin:0 0 8px"></p>
+ <div class="scroll" id="ledger"></div>
+</section>
+
+<section class="card notes">
+ <h2 style="color:var(--ink)">How this works</h2>
+ <ul>
+  <li><b>Bull, base and bear:</b> the base case uses the returns as they are (history in the backtest, your expected returns in the forward test). Bull adds the shift to every bucket's return each year; bear takes it away (applied a twelfth each month, so the ups and downs stay). Inflation is the same in all three. "Money lasts?" says yes if the SWP is paid in full every month to the end of the horizon (or, in the backtest, to the latest month of data when that comes first).</li>
+  <li><b>Order of spending:</b> the SWP is taken at the start of each month from the lowest-numbered bucket that still has money; if it can't cover the full amount, the rest comes from the next bucket. All buckets earn their own return every month, so waiting buckets compound untouched.</li>
+  <li><b>XIRR</b> is the yearly return on your money: the corpus goes in on day one, every monthly payout and the money left at the end come back, and XIRR is the rate that balances them (like SIP XIRR in reverse). "Before tax" counts the full payout, "after tax" what reaches your bank. The money left at the end is counted before any tax on selling it. <b>Time-weighted return</b> is how the portfolio itself performed, month by month, regardless of the withdrawals (comparable with a fund's CAGR); it differs from XIRR because the mix shifts towards the later, riskier buckets as the early ones empty.</li>
+  <li><b>Backtest returns:</b> each bucket follows its category benchmark from the screener: NIFTY Equity Savings Index (equity savings), NIFTY 50 Hybrid Composite Debt 50:50 (balanced advantage), 65:35 (aggressive hybrid), Nifty 500 TRI (flexi cap), NIFTY500 Multicap 50:25:25 TRI (multi cap), Nifty Midcap 150 TRI (mid cap) and Nifty Smallcap 250 TRI (small cap). Before the screener's series begin (2012–2016) they are carried back to May 2006 using the index price (Zerodha Kite) plus dividend yield, and for the hybrids Nifty 50 plus regular-plan gilt funds adjusted by +0.55%/yr for the direct-plan cost difference. Mid and small cap dividend yields before 2016 are estimated as 0.79× and 0.77× the Nifty 500's. Multi cap before May 2016 is 50% large caps (Nifty 100, or Nifty 50 before 2013) + 25% mid cap + 25% small cap, less 0.1%/yr to match the index where both exist. Equity savings before 2013 follows the index recipe (35% Nifty 50, 30% arbitrage, 30% short-duration debt, 5% liquid) using regular-plan arbitrage, short-term and liquid funds plus their direct-plan cost gap (+0.60%, +0.62% and +0.09%/yr, measured on the same funds); the recipe matches the screener's series to 0.02%/yr over 2013–2026. Before July 2006, when the first arbitrage funds started, liquid funds stand in for arbitrage. Picking a fund uses its own direct-plan returns from its first month, and the benchmark before that.</li>
+  <li><b>Forward test:</b> 1,000 future paths are built from random 12-month blocks of the real history since May 2006 (wrapping round from the latest month back to May 2006, so every month is equally likely to be drawn) (all buckets from the same months, so crashes still hit together); each bucket's returns are nudged so its long-run average equals the expected return. The future shown is the typical one: the middle of the 1,000 when they are lined up from shortest-lasting to most money left. The same 1,000 sets of months are used for bull, base and bear, so the three cases are judged on the same futures. <b>Steady</b> mode instead grows every bucket at exactly its expected return (plus or minus the shift) every year, compounded monthly, like a typical SWP calculator. With no crashes it always looks better than market-like for the same return, because a fall early on, while large withdrawals are being taken, does lasting damage.</li>
+  <li><b>Tax:</b> all seven buckets are taxed as equity funds (equity savings, balanced advantage and aggressive hybrid funds keep at least 65% in equity, counting arbitrage). Gains on units sold within 12 months are taxed at 20%; after that at 12.5%, above ₹1.25 lakh of gains per financial year (April–March), using each bucket's average cost. Tax is deducted from the payout. Surcharge and cess are ignored.</li>
+  <li><b>Inflation:</b> the backtest uses actual consumer price inflation (RBI Handbook: CPI for industrial workers to 2011-12, then all-India CPI combined; each year spread evenly over its months; 2026-27 assumed 4%, and any later year not yet published takes the latest year's rate). The forward test uses the rate you enter.</li>
+  <li>This is an analysis tool, not investment advice. Past returns don't guarantee future returns.</li>
+ </ul>
+</section>
+</div><div class="tip" id="tip"></div>
+<script>
+const DATA=__DATA__;
+const $=id=>document.getElementById(id), tip=$('tip');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const BK=[['EquitySavings','Equity savings'],['BAF','Balanced advantage'],['AggHybrid','Aggressive hybrid'],['Flexicap','Flexi cap'],['Multicap','Multi cap'],['Midcap','Mid cap'],['Smallcap','Small cap']], NB=BK.length;
+const HEX=['#D46A8E','#7B8BE0','#4FAE88','#E8875A','#007DA0','#B07FD6','#D9A72E'];
+const SCN=[[1,'Bull'],[0,'Base'],[-1,'Bear']];
+const M=DATA.months, N=M.length;
+let LIN=0, ALLOC=[25,0,20,20,0,20,15], SRC=BK.map(()=>'bench'), REAL=0, HV=0, TAB='back', EXP=BK.map(()=>null), FSEED=1, SC=0;
+const ml=i=>{const[y,m]=M[i].split('-');return MON[+m-1]+' '+y};
+function inr(v,d){if(v==null||isNaN(v))return '–';const a=Math.abs(v),s=v<0?'−':'';if(a>=1e7)return s+'₹'+(a/1e7).toFixed(d??2)+' Cr';if(a>=1e5)return s+'₹'+(a/1e5).toFixed(d??1)+' L';return s+'₹'+Math.round(a).toLocaleString('en-IN')}
+function dur(m){const y=Math.floor(m/12),r=m%12;return y+' yr'+(r?' '+r+' mo':'')}
+function pctf(v){return v==null||!isFinite(v)?'–':(v*100).toFixed(1)+'%'}
+function series(i){const b=DATA.bench[BK[i][0]];if(SRC[i]==='bench')return b;const f=DATA.funds[BK[i][0]][+SRC[i]];return b.map((x,t)=>f.r[t]==null?x:f.r[t])}
+function opts(){return {corpus:+$('corpus').value||0,swp:+$('swp').value||0,step:(+$('step').value||0)/100,hor:Math.max(1,+$('hor').value||30),defer:Math.max(0,+$('defer').value||0),shift:Math.max(0,Math.min(50,+$('shift').value||0))/100}}
+function shifted(r,k,x){if(!k||!x)return r;const f=Math.pow(1+k*x,1/12);return r.map(v=>(1+v)*f-1)}
+// core: run the plan over return paths R[5][months] and inflation C[months]; firstCal = calendar month (0-11) of the first month
+function run(R,C,o,months,firstCal,detail){
+ const tot=ALLOC.reduce((a,b)=>a+b,0)||1, bal=ALLOC.map(a=>o.corpus*a/tot), cost=bal.slice();
+ let defl=1,fyGain=0,paid=0,tax=0,dead=-1,active=0,twr=1,twrN=0;
+ const rec=detail?{bal:[],w:[],tx:[],act:[],defl:[]}:null;
+ for(let t=0;t<months;t++){
+  const cal=(firstCal+t)%12; if(cal===3)fyGain=0;
+  let need=0,w=0,tx=0,pf=-1;
+  if(t>=o.defer&&dead<0){need=o.swp*Math.pow(1+o.step,Math.floor((t-o.defer)/12));
+   while(need>0.005&&active<NB){const v=bal[active];
+    if(v<=0.005){active++;continue}
+    const take=Math.min(v,need), c=cost[active]*take/v, g=take-c; if(pf<0)pf=active;
+    cost[active]-=c;bal[active]-=take;need-=take;w+=take;
+    if(t<12)tx+=Math.max(0,g)*0.20; else{const before=Math.max(0,fyGain-125000);fyGain+=g;tx+=0.125*(Math.max(0,fyGain-125000)-before)}
+    if(bal[active]<=0.005)active++}
+   if(need>0.005)dead=t}
+  paid+=w;tax+=tx;
+  const V=bal.reduce((a,b)=>a+b,0);let V2=0;
+  for(let i=0;i<NB;i++){bal[i]*=1+R[i][t];V2+=bal[i]}
+  if(V>0.005){twr*=V2/V;twrN++}
+  defl*=1+C[t];
+  if(detail){rec.bal.push(bal.slice());rec.w.push(w);rec.tx.push(tx);rec.act.push(dead>=0&&t>dead?NB:(pf>=0?pf:(t<o.defer?-1:active)));rec.defl.push(defl)}
+ }
+ const end=bal.reduce((a,b)=>a+b,0);
+ return {paid,tax,end,endReal:end/defl,dead,rec,months,twr:twrN?Math.pow(twr,12/twrN)-1:null,defl};
+}
+// XIRR of: −corpus at month 0, +payout at the start of each month t, +money left at the end (month n)
+function xirr(o,rec,n,afterTax){
+ const flows=[[0,-o.corpus]];for(let t=0;t<n;t++){const v=rec.w[t]-(afterTax?rec.tx[t]:0);if(v>0)flows.push([t,v])}
+ const end=rec.bal[n-1].reduce((a,b)=>a+b,0);if(end>0)flows.push([n,end]);
+ const f=m=>flows.reduce((a,[t,v])=>a+v/Math.pow(1+m,t),0);
+ let lo=-0.5,hi=1;if(f(lo)*f(hi)>0)return null;
+ for(let k=0;k<200;k++){const mid=(lo+hi)/2;if(f(lo)*f(mid)<=0)hi=mid;else lo=mid}
+ return Math.pow(1+(lo+hi)/2,12)-1}
+function startUI(){$('start').innerHTML=M.slice(0,N-12).map((m,i)=>`<option value="${i}"${m==='2008-01'?' selected':''}>${ml(i)}</option>`).join('')}
+function bucketUI(){
+ $('btab').innerHTML=BK.map(([k,lab],i)=>{const fs=DATA.funds[k];
+  return `<tr><td><span class="dot" style="background:${HEX[i]}"></span><b>${i+1}. ${lab}</b></td>
+  <td><input type="range" min="0" max="100" step="1" value="${ALLOC[i]}" data-i="${i}" class="ar" aria-label="${lab} share"></td>
+  <td><input type="number" min="0" max="100" step="1" value="${ALLOC[i]}" data-i="${i}" class="an" aria-label="${lab} %"></td>
+  <td id="amt${i}"></td>
+  <td style="text-align:left"><select data-i="${i}" class="src" aria-label="${lab} returns"><option value="bench">Benchmark: ${DATA.bench_names[k]}</option>${fs.map((f,j)=>`<option value="${j}">${f.name} (own data from ${ml(M.indexOf(f.start))}; benchmark before)</option>`).join('')}</select></td></tr>`}).join('');
+ document.querySelectorAll('.ar,.an').forEach(el=>el.oninput=e=>{const i=+e.target.dataset.i,v=Math.max(0,Math.min(100,+e.target.value||0));ALLOC[i]=v;document.querySelectorAll(`[data-i="${i}"].ar,[data-i="${i}"].an`).forEach(x=>{if(x!==e.target)x.value=v});render()});
+ document.querySelectorAll('.src').forEach(el=>el.onchange=e=>{const i=+e.target.dataset.i;SRC[i]=e.target.value;EXP[i]=null;render()});
+}
+function syncAlloc(){document.querySelectorAll('.ar,.an').forEach(x=>x.value=ALLOC[+x.dataset.i])}
+function showTip(e,h){tip.innerHTML=h;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-310)+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.display='none'}
+function niceTicks(a,b,n){if(b<=a)b=a+1;const st=Math.pow(10,Math.floor(Math.log10((b-a)/n))),m=[1,2,2.5,5,10].find(k=>(b-a)/(st*k)<=n)*st,o=[];for(let v=Math.ceil(a/m)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(8));return o}
+function axisY(s,ticks,Y,L,R,w,fmt){ticks.forEach(v=>{s.push(`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`)})}
+// ---------- shared result blocks ----------
+function scenTable(rows,o,endLab,dataEnds,realLab){
+ const lasts=r=>r.dead>=0?`<span class="tag bad" style="font-size:12.5px;padding:4px 10px">✗ No — runs out ${r.lab(r.dead)}, after ${dur(r.dead)}</span>`:
+  (r.months<o.hor*12?`<span class="tag ok" style="font-size:12.5px;padding:4px 10px">✓ Yes so far — still lasting at ${endLab} (${dur(r.months)} of data)</span>`:`<span class="tag ok" style="font-size:12.5px;padding:4px 10px">✓ Yes — lasts to ${endLab}</span>`);
+ return `<table><thead><tr><th>Case</th><th style="text-align:left">Money lasts?</th><th>Paid out</th><th>In hand after tax</th><th>Left at the end</th><th>XIRR before tax</th><th>XIRR after tax</th><th>Portfolio return (time-weighted)</th></tr></thead><tbody>`+
+  rows.map(r=>`<tr${r.k===SC?' style="background:#FAF8FD"':''}><td><b>${r.name}</b><div class="small muted">${r.k?((r.k>0?'+':'−')+(o.shift*100).toFixed(1)+'% a year'):'as set'}</div></td><td style="text-align:left">${lasts(r)}</td><td>${inr(r.paid)}</td><td>${inr(r.paid-r.tax)}</td><td>${inr(r.end)}<div class="small muted">${inr(r.endReal)} ${realLab}</div></td><td><b>${pctf(r.x1)}</b></td><td>${pctf(r.x2)}</td><td>${pctf(r.twr)}</td></tr>`).join('')+'</tbody></table>'}
+function bucketCharts(rec,lab,yearOf,realLab){
+ const w=600,h=330,L=62,Rm=16,T=10,B=34,n=rec.bal.length,vals=rec.bal.map((b,t)=>b.map(x=>x/(REAL?rec.defl[t]:1)));
+ const mx=Math.max(1,...vals.map(b=>b.reduce((a,c)=>a+c,0)));const X=t=>L+t/(Math.max(1,n-1))*(w-L-Rm),Y=v=>T+(1-v/mx)*(h-T-B);
+ const s1=[`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Money in each bucket over time">`];
+ axisY(s1,niceTicks(0,mx,5),Y,L,Rm,w,v=>inr(v,1));
+ const base=new Array(n).fill(0);
+ for(let i=0;i<NB;i++){const top=vals.map((b,t)=>base[t]+b[i]);let p='M'+X(0)+','+Y(top[0]);for(let t=1;t<n;t++)p+='L'+X(t)+','+Y(top[t]);for(let t=n-1;t>=0;t--)p+='L'+X(t)+','+Y(base[t]);
+  s1.push(`<path d="${p}Z" fill="${HEX[i]}" fill-opacity=".85" stroke="#fff" stroke-width="1"/>`);top.forEach((v,t)=>base[t]=v)}
+ const stepY=Math.max(12,Math.ceil(n/12/8)*12);for(let y=0;y<n;y+=stepY)s1.push(`<text x="${X(y)}" y="${h-B+16}" text-anchor="middle">${yearOf(y)}</text>`);
+ s1.push(`<rect x="${L}" y="${T}" width="${w-L-Rm}" height="${h-T-B}" fill="transparent" id="arearect"/></svg>`);
+ $('area').innerHTML=s1.join('');$('leg1').innerHTML=BK.map((b,i)=>ALLOC[i]>0?`<span><span class="sw" style="background:${HEX[i]}"></span>${i+1}. ${b[1]}</span>`:'').join('');
+ $('arearect').onmousemove=e=>{const bb=e.target.getBoundingClientRect(),t=Math.max(0,Math.min(n-1,Math.round((e.clientX-bb.left)/bb.width*(n-1))));showTip(e,`<b>${lab(t)}</b>`+BK.map((b,i)=>ALLOC[i]>0?`${b[1]}: ${inr(vals[t][i])}`:'').filter(x=>x).join('<br>')+`<br>Total: ${inr(vals[t].reduce((a,c)=>a+c,0))}<br>Paid this month: ${inr(rec.w[t])}<br><span style="color:var(--ink2)">${REAL?realLab:'rupees of the day'}</span>`)};$('arearect').onmouseleave=hideTip;
+ const used=BK.map((b,i)=>i).filter(i=>ALLOC[i]>0),gh=12+used.length*38+22;
+ const g=[`<svg viewBox="0 0 ${w} ${gh}" width="100%" role="img" aria-label="Bucket timeline">`],gx=t=>140+t/Math.max(1,n)*(w-140-16);
+ for(const [row,i] of used.entries()){const y=12+row*38;g.push(`<text class="lbl" x="0" y="${y+18}">${i+1}. ${BK[i][1]}</text>`);
+  let t=0;const st=u=>rec.act[u]<i?'wait':rec.act[u]===i?'pay':'empty';
+  while(t<n){const s=st(t);let u=t;while(u<n&&st(u)===s)u++;
+   g.push(`<rect x="${gx(t)}" y="${y+4}" width="${Math.max(1,gx(u)-gx(t))}" height="22" rx="5" fill="${s==='pay'?HEX[i]:s==='wait'?'#D9D3E6':'#fff'}" ${s==='empty'?'stroke="#CFC8DD" stroke-dasharray="3 3"':''}><title>${BK[i][1]}: ${s==='pay'?'paying':s==='wait'?'waiting':'empty'} ${lab(t)} – ${lab(u-1)} (${dur(u-t)})</title></rect>`);t=u}}
+ for(let y=0;y<n;y+=Math.max(12,Math.ceil(n/12/6)*12))g.push(`<text x="${gx(y)}" y="${gh-8}" text-anchor="middle">${yearOf(y)}</text>`);
+ g.push('</svg>');$('gantt').innerHTML=g.join('');
+ $('ganttNote').textContent=used.map(i=>{const t=rec.act.indexOf(i);return t<0?`${BK[i][1]}: not needed`:`${BK[i][1]}: starts paying ${lab(t)}`}).join(' · ')+(used.length<NB?` · not used (0%): ${BK.filter((b,i)=>!(ALLOC[i]>0)).map(b=>b[1]).join(', ')}`:'');
+}
+function ledgerHTML(rec,lab,n,realLab){let rows='';for(let y=0;y*12<n;y++){const a=y*12,b=Math.min(n,a+12),W=rec.w.slice(a,b).reduce((x,c)=>x+c,0),Tx=rec.tx.slice(a,b).reduce((x,c)=>x+c,0),bl=rec.bal[b-1],tt=bl.reduce((x,c)=>x+c,0),act=rec.act[a];
+  rows+=`<tr><td>Year ${y+1} <span class="muted small">(${lab(a)} – ${lab(b-1)})</span></td><td>${inr(rec.w[a]||0)}</td><td>${inr(W)}</td><td>${inr(Tx)}</td><td>${inr(W-Tx)}</td><td style="text-align:left">${act>=NB?'<span class="tag bad">empty</span>':act<0?'<span class="muted">not started</span>':BK[act][1]}</td>${bl.map((v,i)=>ALLOC[i]>0?`<td>${inr(v)}</td>`:'').join('')}<td><b>${inr(tt)}</b></td><td>${inr(tt/rec.defl[b-1])}</td></tr>`}
+ return `<table><thead><tr><th>Year</th><th>Monthly SWP</th><th>Paid out</th><th>Tax</th><th>In hand</th><th style="text-align:left">Paying from</th>${BK.map((b,i)=>ALLOC[i]>0?`<th><span class="dot" style="background:${HEX[i]};width:9px;height:9px"></span>${b[1]}</th>`:'').join('')}<th>Total left</th><th>Total in ${realLab}</th></tr></thead><tbody>${rows}</tbody></table>`}
+function showScenario(rows,o,lab,yearOf,realLab,what){
+ const r=rows.find(x=>x.k===SC);
+ $('chartTitle').textContent=`Money in each bucket · ${r.name} case${what}`;
+ bucketCharts(r.rec,lab,yearOf,realLab);
+ $('ledTitle').textContent=`Year-by-year ledger · ${r.name} case${what}`;
+ $('ledNote').textContent='Balances at the end of each plan year, in rupees of the day.';
+ $('ledger').innerHTML=ledgerHTML(r.rec,lab,r.months,realLab);
+}
+function finish(r,o,k,name,lab){r.k=k;r.name=name;r.lab=lab;r.x1=xirr(o,r.rec,r.months,false);r.x2=xirr(o,r.rec,r.months,true);return r}
+// ---------- backtest ----------
+function backtest(R0,o){
+ const s=+$('start').value, months=Math.min(o.hor*12,N-s), C=DATA.cpi.slice(s), lab=t=>ml(s+t), endLab=ml(s+months-1);
+ const rows=SCN.map(([k,name])=>finish(run(R0.map(x=>shifted(x,k,o.shift).slice(s)),C,o,months,+M[s].split('-')[1]-1,true),o,k,name,lab));
+ $('resTitle').textContent=`Replay: retiring on 1 ${ml(s)}`;
+ $('resNote').textContent=months<o.hor*12?`History ends ${ml(N-1)}, so this start date can be followed for ${dur(months)} of the ${o.hor}-year horizon.`:`Followed for the full ${o.hor} years.`;
+ $('scen').innerHTML=scenTable(rows,o,endLab,true,"today's rupees");
+ $('scenNote').textContent='Base = what actually happened. Click Bull / Base / Bear above the charts to see that case.';
+ $('realLbl').textContent="Today's rupees";
+ showScenario(rows,o,lab,y=>M[s+y].slice(0,4),"today's rupees",` (from ${ml(s)})`);
+ history(R0,o);
+}
+function history(R0,o){
+ const H=o.hor*12, all={};
+ SCN.forEach(([k])=>{const R=R0.map(x=>shifted(x,k,o.shift)),res=[];
+  for(let s=0;s<N-12;s++){const months=Math.min(H,N-s),r=run(R.map(x=>x.slice(s)),DATA.cpi.slice(s),o,months,+M[s].split('-')[1]-1,false);res.push({s,months,dead:r.dead,full:months===H,end:r.end,endReal:r.endReal})}
+  all[k]=res});
+ $('htiles').innerHTML=SCN.map(([k,name])=>{const ran=all[k].filter(x=>x.dead>=0),worst=ran.length?ran.reduce((a,b)=>a.dead<b.dead?a:b):null;
+  return `<div class="tile ${ran.length?'t3':'t2'}"><span class="k">${name} case${k?' ('+(k>0?'+':'−')+(o.shift*100).toFixed(1)+'%)':''}</span><span class="n">${ran.length?'Ran out '+ran.length+' of '+all[k].length:'Lasted all '+all[k].length}</span><span class="d">${ran.length?'shortest: '+dur(worst.dead)+' (retiring '+ml(worst.s)+')':'start dates, to '+ml(N-1)+' or the full horizon'}</span></div>`}).join('');
+ const res=all[SC];
+ $('histNote').textContent=`${res.length} start dates, May 2006 – ${ml(N-13)}`;
+ const w=1240,h=250,L=HV?40:64,Rm=10,T=10,B=30,bw=(w-L-Rm)/res.length,val=x=>HV?(x.dead>=0?x.dead:x.months)/12:(x.dead>=0?0:x.endReal),mx=Math.max(1e-9,...res.map(val));
+ const Y=v=>T+(1-v/mx)*(h-T-B),s=[`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Outcome for each start date">`];
+ axisY(s,niceTicks(0,mx,5),Y,L,Rm,w,v=>HV?v+' yr':inr(v,1));
+ res.forEach((x,i)=>{const v=val(x),c=x.dead>=0?'#F09A6B':x.full?'#8B97E6':'#7CC4A4',hh=Math.max(x.dead>=0&&!HV?3:0,Y(0)-Y(v));
+  s.push(`<rect x="${L+i*bw+.3}" y="${Y(0)-hh}" width="${Math.max(.6,bw-.6)}" height="${hh}" fill="${c}" data-i="${i}" class="hb"/>`)});
+ res.forEach((x,i)=>{if(M[x.s].endsWith('-01')&&(+M[x.s].slice(0,4))%2===0)s.push(`<text x="${L+i*bw}" y="${h-B+16}" text-anchor="middle">${M[x.s].slice(0,4)}</text>`)});
+ s.push('</svg>');$('hist').innerHTML=s.join('');
+ $('hleg').innerHTML=`<span><b>${SCN.find(x=>x[0]===SC)[1]} case</b></span><span><span class="sw" style="background:#7CC4A4"></span>Still lasting at ${ml(N-1)}${HV?' (bar = years of data)':''}</span><span><span class="sw" style="background:#F09A6B"></span>Money ran out${HV?' (bar = years it lasted)':' (small stub)'}</span><span><span class="sw" style="background:#8B97E6"></span>Lasted the full horizon</span><span>Click a bar to replay that start date</span>`;
+ document.querySelectorAll('.hb').forEach(el=>{const x=res[+el.dataset.i];el.onmousemove=e=>showTip(e,`<b>Retire on 1 ${ml(x.s)}</b>${x.dead>=0?'Money ran out after '+dur(x.dead)+' ('+ml(x.s+x.dead)+')':(x.full?'Lasted the full '+o.hor+' years':'Still lasting after '+dur(x.months)+' (data ends)')}<br>Left: ${inr(x.end)} (${inr(x.endReal)} today's ₹)`);el.onmouseleave=hideTip;el.onclick=()=>{$('start').value=x.s;render();$('resTitle').scrollIntoView({behavior:'smooth'})}});
+}
+// ---------- forward test ----------
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function simIdx(P,H,blk,seed){const rand=rng(seed*7919),out=[];for(let p=0;p<P;p++){const idx=[];while(idx.length<H){const st=Math.floor(rand()*N);for(let k=0;k<blk&&idx.length<H;k++)idx.push((st+k)%N)}out.push(idx)}return out}   // circular blocks: every month equally likely
+function winFrom(){const w=+$('win').value;return w?N-w:0}
+function geo(arr,from){let p=1,n=0,first=-1;for(let t=from;t<N;t++){const v=arr[t];if(v==null)continue;if(first<0)first=t;p*=1+v;n++}return n?{g:Math.pow(p,12/n)-1,n,first}:{g:null,n:0,first:-1}}
+function expDefault(i){const from=winFrom(),k=BK[i][0];
+ if(SRC[i]==='bench'){const r=geo(DATA.bench[k],from);return {g:r.g,lab:'index'}}
+ const f=DATA.funds[k][+SRC[i]],r=geo(f.r,from);return {g:r.g,lab:r.first>from?'fund, since '+ml(r.first):'fund'}}
+function expOf(i){return EXP[i]??+(expDefault(i).g*100).toFixed(1)}
+function volOf(i){const S=series(i),from=winFrom(),x=S.slice(from),m=x.reduce((a,b)=>a+b,0)/x.length;return Math.sqrt(x.reduce((a,b)=>a+(b-m)*(b-m),0)/(x.length-1)*12)}
+function expUI(o){
+ $('exptab').innerHTML=BK.map(([k,lab],i)=>{const d=expDefault(i),v=expOf(i),src=SRC[i]==='bench'?'Index: '+DATA.bench_names[k]:DATA.funds[k][+SRC[i]].name,bu=((1+v/100)*(1+o.shift)-1)*100,be=((1+v/100)*(1-o.shift)-1)*100;
+  return `<tr><td><span class="dot" style="background:${HEX[i]}"></span><b>${i+1}. ${lab}</b></td><td style="text-align:left;white-space:normal">${src}</td><td>${(d.g*100).toFixed(1)}% <span class="small muted">${d.lab}</span></td>
+  <td><input type="number" step="0.5" value="${v}" data-i="${i}" class="exp" aria-label="${lab} expected return" style="font:inherit;width:80px;padding:6px 8px;border:1px solid ${EXP[i]!=null?'#8B97E6':'#DCD6E8'};border-radius:9px;text-align:right;background:${EXP[i]!=null?'var(--sel)':'#fff'}"></td><td>${bu.toFixed(1)}%</td><td>${be.toFixed(1)}%</td><td>${(volOf(i)*100).toFixed(1)}%</td></tr>`}).join('');
+ document.querySelectorAll('.exp').forEach(el=>el.onchange=e=>{EXP[+e.target.dataset.i]=+e.target.value;render()});
+}
+function fLabel(t){const fm=+$('fm').value,fy=+$('fy').value||2027,a=fm+t;return MON[a%12]+' '+(fy+Math.floor(a/12))}
+function forward(R0,o){
+ expUI(o);
+ $('modeH').textContent=LIN?'fixed return every month, no ups and downs':'shuffled history: real ups and downs';
+ if(LIN)return steady(o);
+ const P=1000,H=o.hor*12,infl=(+$('infl').value||0)/100,cm=Math.pow(1+infl,1/12)-1,fm=+$('fm').value,fy=+$('fy').value||2027,C=new Array(H).fill(cm),paths=simIdx(P,H,12,FSEED),realLab=fLabel(0)+' rupees';
+ const rows=SCN.map(([k,name])=>{
+  const R=R0.map((r,i)=>{const G=expOf(i)/100,g=geo(r,0).g,f=Math.pow((1+G)/(1+g),1/12)*Math.pow(1+k*o.shift,1/12);return r.map(v=>(1+v)*f-1)});
+  const score=paths.map((idx,p)=>{const r=run(R.map(x=>idx.map(t=>x[t])),C,o,H,fm,false);return [r.dead>=0?r.dead:H+r.endReal/1e13,p]}).sort((a,b)=>a[0]-b[0]);
+  const pick=score[Math.floor((P-1)/2)][1];
+  return finish(run(R.map(x=>paths[pick].map(t=>x[t])),C,o,H,fm,true),o,k,name,fLabel)});
+ $('resTitle').textContent=`Forward test: retiring on 1 ${fLabel(0)}`;
+ $('resNote').textContent=`The typical future of 1,000 for each case · inflation ${(infl*100).toFixed(1)}% · set ${FSEED}`;
+ $('scen').innerHTML=scenTable(rows,o,fLabel(H-1),false,realLab);
+ $('scenNote').innerHTML=`Each case shows the middle future of 1,000 simulated ones. <button class="btn" id="frerun" style="padding:3px 9px;font-size:12px">Try another set of 1,000</button>`;
+ $('frerun').onclick=()=>{FSEED++;render()};
+ $('realLbl').textContent=realLab[0].toUpperCase()+realLab.slice(1);
+ showScenario(rows,o,fLabel,y=>fy+Math.floor((fm+y)/12),realLab,` (typical future from ${fLabel(0)})`);
+}
+function steady(o){
+ const H=o.hor*12,infl=(+$('infl').value||0)/100,cm=Math.pow(1+infl,1/12)-1,fm=+$('fm').value,fy=+$('fy').value||2027,C=new Array(H).fill(cm),realLab=fLabel(0)+' rupees';
+ const rows=SCN.map(([k,name])=>{const R=BK.map((b,i)=>{const m=Math.pow((1+expOf(i)/100)*(1+k*o.shift),1/12)-1;return new Array(H).fill(m)});
+  return finish(run(R,C,o,H,fm,true),o,k,name,fLabel)});
+ $('resTitle').textContent=`Forward test (steady growth): retiring on 1 ${fLabel(0)}`;
+ $('resNote').textContent=`Every bucket grows at a fixed return each year · inflation ${(infl*100).toFixed(1)}%`;
+ $('scen').innerHTML=scenTable(rows,o,fLabel(H-1),false,realLab);
+ $('scenNote').textContent='Steady growth has no bad years, so it is the most hopeful way to reach a given return. Switch to Market-like in the Expected returns card to see the same returns with real ups and downs.';
+ $('realLbl').textContent=realLab[0].toUpperCase()+realLab.slice(1);
+ showScenario(rows,o,fLabel,y=>fy+Math.floor((fm+y)/12),realLab,` (steady growth from ${fLabel(0)})`);
+}
+// ---------- wiring ----------
+function render(){
+ const o=opts(), tot=ALLOC.reduce((a,b)=>a+b,0);
+ $('asof').textContent='Data to '+DATA.end_label;
+ $('corpusH').textContent=inr(o.corpus);$('swpH').textContent=inr(o.swp)+' a month · '+(o.corpus?(o.swp*12/o.corpus*100).toFixed(1):'–')+'% of corpus a year';
+ $('shiftH').textContent=o.shift?`bull +${(o.shift*100).toFixed(1)}%, bear −${(o.shift*100).toFixed(1)}% on every bucket`:'0 = all three cases the same';
+ BK.forEach((b,i)=>$('amt'+i).textContent=inr(o.corpus*ALLOC[i]/(tot||1)));
+ $('sumtxt').innerHTML=tot===100?`Total <b>100%</b>`:`<span class="warn">Total ${tot}%</span> — shares are scaled to 100% in the calculations`;
+ const R0=BK.map((b,i)=>series(i));
+ if(TAB==='back')backtest(R0,o);else forward(R0,o);
+}
+['corpus','swp','step','hor','defer','shift','start','fy','infl'].forEach(id=>$(id).addEventListener(id==='start'?'change':'input',render));
+$('fm').innerHTML=MON.map((m,i)=>`<option value="${i}"${i===0?' selected':''}>${m}</option>`).join('');
+$('fm').addEventListener('change',render);
+$('win').onchange=()=>{EXP=BK.map(()=>null);render()};$('expReset').onclick=()=>{EXP=BK.map(()=>null);render()};
+$('norm').onclick=()=>{const t=ALLOC.reduce((a,b)=>a+b,0);if(!t)return;ALLOC=ALLOC.map(a=>Math.round(a/t*100));const d=100-ALLOC.reduce((a,b)=>a+b,0);ALLOC[ALLOC.indexOf(Math.max(...ALLOC))]+=d;syncAlloc();render()};
+$('even').onclick=()=>{ALLOC=BK.map((b,i)=>Math.floor(100/NB)+(i<100%NB?1:0));syncAlloc();render()};
+document.querySelectorAll('#realseg button').forEach(b=>b.onclick=()=>{REAL=+b.dataset.v;document.querySelectorAll('#realseg button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('#modeseg button').forEach(b=>b.onclick=()=>{LIN=+b.dataset.v;document.querySelectorAll('#modeseg button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('#hseg button').forEach(b=>b.onclick=()=>{HV=+b.dataset.v;document.querySelectorAll('#modeseg button').forEach(b=>b.onclick=()=>{LIN=+b.dataset.v;document.querySelectorAll('#modeseg button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('#hseg button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('.sc button').forEach(b=>b.onclick=()=>{SC=+b.dataset.v;document.querySelectorAll('.sc button').forEach(x=>x.classList.toggle('on',+x.dataset.v===SC));render()});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.backonly').forEach(x=>x.hidden=TAB!=='back');document.querySelectorAll('.fwdonly').forEach(x=>x.hidden=TAB!=='fwd');render()});
+startUI();bucketUI();render();
+</script></body></html>
