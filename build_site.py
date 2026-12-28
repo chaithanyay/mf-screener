@@ -17,12 +17,11 @@ REPO_URL = 'https://github.com/chaithanyay/mf-screener'
 NAV = """<nav class="sitenav" aria-label="Site">
 <style>
 .sitenav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:10px 22px;background:#F3EFFA;border-bottom:1px solid #E4DDF0;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-.sitenav b{color:#3D3550;margin-right:6px}.sitenav a{color:#5B4E7A;text-decoration:none;padding:4px 10px;border-radius:999px}
+.sitenav a{color:#5B4E7A;text-decoration:none;padding:4px 10px;border-radius:999px}
 .sitenav a:hover{background:#E8E1F5}.sitenav a[aria-current=page]{background:#5B4E7A;color:#fff}
 .sitefoot{max-width:1200px;margin:10px auto 30px;padding:0 22px;color:#6E6684;font:12.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .sitefoot a{color:#5B4E7A}
 </style>
-<b>MF analysis</b>
 <a href="./"__A1__>Mutual Fund Screener</a><a href="swp.html"__A2__>Well and Bucket SWP strategy</a><a href="methodology.html"__A3__>Methodology &amp; sources</a>
 </nav>"""
 
